@@ -65,7 +65,7 @@
 <script>
 const SUPABASE_URL = 'https://burzptuabskltpiqklwh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_HdtCDdUHKrkOgJOIdZt5sg_OdKw2dya';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const statuses = ['已完成','初稿完成','推进中','资料整理中','待收集','待确认分工','待推进'];
 const groups = ["WorkBuddy / 顾委会AI议题","顾委会拓客议题","绿泡泡短剧","2027年腾讯行业化","会议筹备与统筹","其他事项"];
@@ -81,7 +81,7 @@ function setStatus(msg) {
 
 async function loadData() {
   setStatus('正在同步…');
-  const { data: rows, error } = await supabase.from('Tasks').select('*').order('id');
+  const { data: rows, error } = await db.from('tasks').select('*').order('id');
   if (error) {
     console.error(error);
     setStatus('同步失败，请刷新重试');
@@ -114,14 +114,14 @@ async function saveTask(task) {
   };
   if (task.id && String(task.id).length < 15) {
     // existing row
-    const { error } = await supabase.from('Tasks').update(payload).eq('id', task.id);
+    const { error } = await db.from('tasks').update(payload).eq('id', task.id);
     if (error) {
       $('feedback').textContent = '保存失败：' + error.message;
       return false;
     }
   } else {
     // new row
-    const { data: inserted, error } = await supabase.from('Tasks').insert(payload).select().single();
+    const { data: inserted, error } = await db.from('tasks').insert(payload).select().single();
     if (error) {
       $('feedback').textContent = '新增失败：' + error.message;
       return false;
